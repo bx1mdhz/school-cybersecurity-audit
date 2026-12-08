@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Audit Report #{{ audit.id }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>🏫 School Cybersecurity Audit Report #{{ audit.id }}</h1>
+  <p class="warning"><strong>Defensive use only.</strong> Only audit a school you
+  belong to or have written permission to audit.</p>
+  <section class="card">
+    <p><strong>School:</strong> {{ audit.school_name }}</p>
+    <p><strong>City:</strong> {{ audit.city }}</p>
+    <p><strong>Website:</strong> {{ audit.website or '—' }}</p>
+    <p><strong>Contact:</strong> {{ audit.contact or '—' }}</p>
+    <p><strong>Score:</strong> {{ audit.score }}/100 — {{ audit.level }}</p>
+    <p><strong>Date:</strong> {{ audit.created_at }}</p>
+
+    {% for cat in grouped %}
+    {% set cat_items = audit['items'] | selectattr('category', 'equalto', cat.id) | list %}
+    {% if cat_items %}
+    <h2>{{ cat.title }} <span class="sub">— {{ cat.title_fr }}</span></h2>
+    <table>
+      <tr><th>Item</th><th>Status</th><th>Evidence</th></tr>
+      {% for i in cat_items %}
+      <tr>
+        <td><strong>{{ i.title }}</strong><br><small>{{ i.title_fr }} · -{{ i.weight }}</small></td>
+        <td>{% if i.status == 'pass' %}<span class="pass">PASS</span>{% elif i.status == 'fail' %}<span class="fail">FAIL</span>{% else %}n/a{% endif %}</td>
+        <td>{{ i.evidence }}<br><small>{{ i.guidance }}</small></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% endfor %}
+
+    <p>
+      <a href="{{ url_for('report', audit_id=audit.id, format='md', lang='en') }}">Download report (English)</a> ·
+      <a href="{{ url_for('report', audit_id=audit.id, format='md', lang='fr') }}">Télécharger le rapport (français)</a> ·
+      <a href="{{ url_for('index') }}">Back to audits</a>
+    </p>
+  </section>
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>

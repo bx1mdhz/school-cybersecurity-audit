@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Cybersecurity Audit</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>🏫 School Cybersecurity Audit <small>v1</small></h1>
+  <p class="warning"><strong>Defensive use only.</strong> Only audit a school you
+  belong to or have <strong>written permission</strong> to audit (for example a
+  school project with your teacher's permission). Website checks are passive —
+  they only read public pages and never change anything.</p>
+
+  {% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+  <form action="{{ url_for('do_audit') }}" method="post" class="card">
+    <h2>New audit</h2>
+    <label>School name</label>
+    <input type="text" name="school_name" placeholder="Lycée Al Idrissi" required>
+    <label>City</label>
+    <input type="text" name="city" placeholder="Agadir, Morocco">
+    <label>School website URL (optional — leave empty to skip website checks)</label>
+    <input type="text" name="website" placeholder="https://example-school.ma">
+    <label>Contact (optional)</label>
+    <input type="text" name="contact" placeholder="director@example.ma">
+
+    {% for cat in grouped %}
+    <h3>{{ cat.title }} <span class="sub">— {{ cat.title_fr }}</span></h3>
+    {% for item in cat['items'] %}
+      {% if item.kind == 'manual' %}
+      <div class="card">
+        <p><strong>{{ item.title }}</strong><br><small>{{ item.title_fr }}</small></p>
+        <p><small>{{ item.question }}</small><br><small>{{ item.guidance }}</small></p>
+        <div class="row">
+          <label><input type="radio" name="status_{{ item.id }}" value="pass"> Pass</label>
+          <label><input type="radio" name="status_{{ item.id }}" value="fail"> Fail</label>
+          <label><input type="radio" name="status_{{ item.id }}" value="na" checked> N/A</label>
+        </div>
+        <input type="text" name="evidence_{{ item.id }}" placeholder="Evidence (what did you see?)">
+      </div>
+      {% else %}
+      <div class="card">
+        <p><strong>{{ item.title }}</strong><br><small>{{ item.title_fr }} — checked automatically from the website.</small></p>
+      </div>
+      {% endif %}
+    {% endfor %}
+    {% endfor %}
+
+    <button type="submit">Run audit &amp; get score</button>
+  </form>
+
+  {% if audits %}
+  <section class="card">
+    <h2>Past audits</h2>
+    <ul>
+      {% for a in audits %}
+      <li><a href="{{ url_for('report', audit_id=a.id) }}">#{{ a.id }} — {{ a.school_name }} ({{ a.city }}) — {{ a.score }}/100 {{ a.level }}</a> <small>{{ a.created_at }}</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
